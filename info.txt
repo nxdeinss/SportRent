@@ -34,3 +34,53 @@ docker logs sportrent
 docker logs -f sportrent - в реально времени
 
 docker stop sportrent / start / restart
+
+
+lab2:
+git init	Инициализация локального репозитория
+git add .	Добавление всех изменений текущей директории в индекс
+"git commit -m ""Lab 1"""	Создание коммита, -m задаёт его описание
+git branch -M main	Принудительное переименование текущей ветки в main
+git tag lab1	Создание тега для текущего коммита
+git log --oneline	Просмотр истории коммитов в сокращённом формате
+git tag	Просмотр списка тегов
+git status	Просмотр состояния репозитория
+git switch -c lab2	Создание ветки lab2 и переключение на неё
+
+docker compose config
+docker compose up -d --build
+docker compose logs логи
+docker compose exec db psql -U sportrent -d sportrent - переход в дб
+docker network ls - просмотр сетей
+docker network inspect sportrent_internal_network - получение информации о сети
+
+Test-NetConnection localhost -Port 5432 - проверка доступности порта
+
+services	Описание сервисов приложения
+image	Указание готового Docker-образа
+build: .	Сборка образа из текущей директории
+environment	Передача переменных окружения
+volumes	Подключение томов и файлов
+networks	Подключение к сетям
+ports	Публикация портов
+depends_on	Определение зависимостей между сервисами
+condition: service_healthy	Ожидание успешной проверки готовности зависимого сервиса
+healthcheck	Проверка состояния сервиса
+test	Команда проверки
+interval: 5s	Интервал между проверками
+timeout: 5s	Максимальное время одной проверки
+retries: 10	Количество последовательных неудачных проверок до статуса unhealthy
+driver: bridge	Использование мостовой сети Docker
+internal: true	Изоляция сети от внешних сетей
+:ro	Подключение в режиме только для чтения
+
+server	Блок конфигурации виртуального сервера
+listen 80	Прослушивание порта 80
+server_name localhost	Имя виртуального сервера
+location /	Обработка запросов по указанному пути
+proxy_pass	Перенаправление запросов на backend
+proxy_set_header	Установка заголовков передаваемого запроса
+$http_host	Исходный заголовок Host
+$remote_addr	IP-адрес клиента, подключившегося к Nginx
+$proxy_add_x_forwarded_for	Цепочка IP-адресов проксирования с добавлением адреса клиента
+$scheme	Протокол запроса HTTP или HTTPS

@@ -25,7 +25,13 @@
         <div class="equipment-grid">
             {% for item in equipment %}
             <article class="card equipment-card">
+                {% if item.available %}
                 <span class="available">В наличии</span>
+            {% else %}
+                <span style="color: #ff6666;">
+                    Нет в наличии
+                </span>
+            {% endif %}
 
                 <h2>{{ item.name }}</h2>
 
