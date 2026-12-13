@@ -1,0 +1,36 @@
+python -m uvicorn app.main:app --reload
+
+python	Запуск интерпретатора Python
+-m	Запуск библиотеки как модуля
+uvicorn	Веб-сервер
+app.main	Путь к модулю app/main.py
+:app	Объект приложения FastAPI внутри модуля
+--reload	Автоматический перезапуск сервера при изменении кода
+
+docker --version
+docker compose version
+docker run --rm hello-world
+
+docker build -t sportrent:1.0 .
+docker build	Сборка Docker-образа
+-t	Назначение имени и тега образу (--tag)
+sportrent	Название образа
+:1.0	Тег образа
+.	Текущая директория — контекст сборки
+
+docker images
+docker run -d --name sportrent -p 8000:8000 sportrent:1.0
+docker run	Создание и запуск нового контейнера
+-d	Работа в фоновом режиме (--detach)
+--name	Назначение имени контейнеру
+sportrent	Имя создаваемого контейнера
+-p	Публикация порта (--publish)
+Первое 8000	Порт компьютера
+Второе 8000	Порт внутри контейнера
+sportrent:1.0	Образ, из которого создаётся контейнер
+
+docker ps
+docker logs sportrent
+docker logs -f sportrent - в реально времени
+
+docker stop sportrent / start / restart

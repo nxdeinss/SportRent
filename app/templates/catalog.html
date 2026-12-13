@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог — SportRent</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header>
+    <a class="logo" href="/">SportRent</a>
+    <nav>
+        <a href="/">Главная</a>
+        <a href="/catalog">Каталог</a>
+    </nav>
+</header>
+
+<main>
+    <section class="catalog">
+        <span class="tag">ВЫБИРАЙ СВОЙ СПОРТ</span>
+        <h1>Каталог инвентаря</h1>
+        <p>Оборудование, доступное для аренды.</p>
+
+        <div class="equipment-grid">
+            {% for item in equipment %}
+            <article class="card equipment-card">
+                <span class="available">В наличии</span>
+
+                <h2>{{ item.name }}</h2>
+
+                <p class="price">
+                    {{ item.price }} ₽
+                    <span>/ сутки</span>
+                </p>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+
+<footer>
+    SportRent © 2026
+</footer>
+
+</body>
+</html>
