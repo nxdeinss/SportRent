@@ -2,7 +2,9 @@
 .idea/
 __pycache__/
 *.pyc
+*.pyo
 .env
+.env.*
 .pytest_cache/
 data/
 *.db
