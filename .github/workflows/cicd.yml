@@ -80,9 +80,64 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
 
+  integration:
+    name: Integration Tests
+    needs: docker-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements-services.txt
+
+      - name: Start infrastructure
+        run: |
+          docker compose -p sportrent-ci \
+            -f docker-compose.lab4.yml \
+            up -d --build --wait --wait-timeout 180
+
+      - name: Check containers
+        run: |
+          docker compose -p sportrent-ci \
+            -f docker-compose.lab4.yml ps
+
+      - name: Run integration tests
+        env:
+          TEST_BASE_URL: http://localhost:8080
+        run: |
+          python -m pytest tests/integration -v \
+            --junitxml=integration-results.xml
+
+      - name: Upload integration test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-test-results
+          path: integration-results.xml
+
+      - name: Show container logs
+        if: always()
+        run: |
+          docker compose -p sportrent-ci \
+            -f docker-compose.lab4.yml logs --no-color
+
+      - name: Stop infrastructure
+        if: always()
+        run: |
+          docker compose -p sportrent-ci \
+            -f docker-compose.lab4.yml down -v
+
   publish:
     name: Publish - ${{ matrix.service }}
-    needs: docker-build
+    needs: integration
 
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
