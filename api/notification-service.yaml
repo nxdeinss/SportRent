@@ -1,0 +1,369 @@
+openapi: 3.1.0
+info:
+  title: notification-service
+  version: 1.0.0
+  description: SportRent service contract
+servers:
+- url: http://localhost:8000
+  description: Gateway for public routes; internal routes use service DNS
+tags:
+- name: public
+  description: public operations
+paths:
+  /api/v1/notifications:
+    get:
+      tags:
+      - public
+      summary: ListNotifications
+      operationId: listNotifications
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPage'
+              example:
+                items:
+                - &id001
+                  id: 55555555-5555-4555-8555-555555555555
+                  rentalId: 22222222-2222-4222-8222-222222222222
+                  recipient: client-1
+                  message: Аренда подтверждена
+                  status: SENT
+                page: 1
+                size: 20
+                total: 1
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Invalid request
+                status: 400
+                detail: Invalid request
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Resource not found
+                status: 404
+                detail: Resource not found
+        '409':
+          description: Conflict or idempotency key reuse
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict or idempotency key reuse
+                status: 409
+                detail: Conflict or idempotency key reuse
+        '422':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Validation error
+                status: 422
+                detail: Validation error
+        '503':
+          description: Dependency unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Dependency unavailable
+                status: 503
+                detail: Dependency unavailable
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+        example: 1
+      - name: size
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+          maximum: 100
+        example: 20
+  /api/v1/notifications/{id}:
+    get:
+      tags:
+      - public
+      summary: GetNotification
+      operationId: getNotification
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+              example: *id001
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Invalid request
+                status: 400
+                detail: Invalid request
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Resource not found
+                status: 404
+                detail: Resource not found
+        '409':
+          description: Conflict or idempotency key reuse
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict or idempotency key reuse
+                status: 409
+                detail: Conflict or idempotency key reuse
+        '422':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Validation error
+                status: 422
+                detail: Validation error
+        '503':
+          description: Dependency unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Dependency unavailable
+                status: 503
+                detail: Dependency unavailable
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: &id003
+          type: string
+          format: uuid
+        example: 22222222-2222-4222-8222-222222222222
+components:
+  schemas:
+    Problem:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - detail
+      properties:
+        type:
+          type: string
+          format: uri
+        title: &id002
+          type: string
+        status:
+          type: integer
+        detail: *id002
+    Notification:
+      type: object
+      required:
+      - id
+      - rentalId
+      - recipient
+      - message
+      - status
+      properties:
+        id: *id003
+        rentalId: *id003
+        recipient: *id002
+        message: *id002
+        status:
+          type: string
+          enum:
+          - SENT
+          - FAILED
+    NotificationPage:
+      type: object
+      required:
+      - items
+      - page
+      - size
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        page: &id004
+          type: integer
+          minimum: 1
+        size: *id004
+        total:
+          type: integer
+          minimum: 0
+    RentalCancelled:
+      type: object
+      required:
+      - eventId
+      - eventType
+      - schemaVersion
+      - occurredAt
+      - correlationId
+      - payload
+      properties:
+        eventId: *id003
+        eventType:
+          type: string
+          enum:
+          - rental.cancelled
+        schemaVersion:
+          type: integer
+          enum:
+          - 1
+        occurredAt:
+          type: string
+          format: date-time
+        correlationId: *id003
+        payload:
+          type: object
+          required:
+          - rentalId
+          - customer
+          - status
+          properties:
+            rentalId: *id003
+            customer: *id002
+            status:
+              type: string
+              enum:
+              - CANCELLED
+    RentalCompleted:
+      type: object
+      required:
+      - eventId
+      - eventType
+      - schemaVersion
+      - occurredAt
+      - correlationId
+      - payload
+      properties:
+        eventId: *id003
+        eventType:
+          type: string
+          enum:
+          - rental.completed
+        schemaVersion:
+          type: integer
+          enum:
+          - 1
+        occurredAt:
+          type: string
+          format: date-time
+        correlationId: *id003
+        payload:
+          type: object
+          required:
+          - rentalId
+          - customer
+          - status
+          properties:
+            rentalId: *id003
+            customer: *id002
+            status:
+              type: string
+              enum:
+              - COMPLETED
+    RentalConfirmed:
+      type: object
+      required:
+      - eventId
+      - eventType
+      - schemaVersion
+      - occurredAt
+      - correlationId
+      - payload
+      properties:
+        eventId: *id003
+        eventType:
+          type: string
+          enum:
+          - rental.confirmed
+        schemaVersion:
+          type: integer
+          enum:
+          - 1
+        occurredAt:
+          type: string
+          format: date-time
+        correlationId: *id003
+        payload:
+          type: object
+          required:
+          - rentalId
+          - customer
+          - status
+          properties:
+            rentalId: *id003
+            customer: *id002
+            status:
+              type: string
+              enum:
+              - CONFIRMED
+x-events:
+- routingKey: rental.confirmed
+  exchange: sportrent.events
+  publisher: rental-service
+  subscribers:
+  - notification-service
+  schema:
+    $ref: '#/components/schemas/RentalConfirmed'
+- routingKey: rental.cancelled
+  exchange: sportrent.events
+  publisher: rental-service
+  subscribers:
+  - notification-service
+  schema:
+    $ref: '#/components/schemas/RentalCancelled'
+- routingKey: rental.completed
+  exchange: sportrent.events
+  publisher: rental-service
+  subscribers:
+  - notification-service
+  schema:
+    $ref: '#/components/schemas/RentalCompleted'

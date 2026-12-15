@@ -1,0 +1,801 @@
+openapi: 3.1.0
+info:
+  title: rental-service
+  version: 1.0.0
+  description: SportRent service contract
+servers:
+- url: http://localhost:8000
+  description: Gateway for public routes; internal routes use service DNS
+tags:
+- name: public
+  description: public operations
+paths:
+  /api/v1/rentals:
+    get:
+      tags:
+      - public
+      summary: ListRentals
+      operationId: listRentals
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RentalPage'
+              example:
+                items:
+                - &id001
+                  id: 22222222-2222-4222-8222-222222222222
+                  equipmentId: 1
+                  customer: client-1
+                  days: 2
+                  totalAmount: 1600
+                  status: PENDING_PAYMENT
+                page: 1
+                size: 20
+                total: 1
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Invalid request
+                status: 400
+                detail: Invalid request
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Resource not found
+                status: 404
+                detail: Resource not found
+        '409':
+          description: Conflict or idempotency key reuse
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict or idempotency key reuse
+                status: 409
+                detail: Conflict or idempotency key reuse
+        '422':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Validation error
+                status: 422
+                detail: Validation error
+        '503':
+          description: Dependency unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Dependency unavailable
+                status: 503
+                detail: Dependency unavailable
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+        example: 1
+      - name: size
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+          maximum: 100
+        example: 20
+    post:
+      tags:
+      - public
+      summary: CreateRental
+      operationId: createRental
+      responses:
+        '201':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rental'
+              example: *id001
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Invalid request
+                status: 400
+                detail: Invalid request
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Resource not found
+                status: 404
+                detail: Resource not found
+        '409':
+          description: Conflict or idempotency key reuse
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict or idempotency key reuse
+                status: 409
+                detail: Conflict or idempotency key reuse
+        '422':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Validation error
+                status: 422
+                detail: Validation error
+        '503':
+          description: Dependency unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Dependency unavailable
+                status: 503
+                detail: Dependency unavailable
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema: &id002
+          type: string
+          format: uuid
+        example: 66666666-6666-4666-8666-666666666666
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RentalCreate'
+            example:
+              equipmentId: 1
+              customer: client-1
+              days: 2
+              simulateFailure: false
+  /api/v1/rentals/{id}:
+    get:
+      tags:
+      - public
+      summary: GetRental
+      operationId: getRental
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rental'
+              example: *id001
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Invalid request
+                status: 400
+                detail: Invalid request
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Resource not found
+                status: 404
+                detail: Resource not found
+        '409':
+          description: Conflict or idempotency key reuse
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict or idempotency key reuse
+                status: 409
+                detail: Conflict or idempotency key reuse
+        '422':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Validation error
+                status: 422
+                detail: Validation error
+        '503':
+          description: Dependency unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Dependency unavailable
+                status: 503
+                detail: Dependency unavailable
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+        example: 22222222-2222-4222-8222-222222222222
+  /api/v1/rentals/{id}/cancel:
+    post:
+      tags:
+      - public
+      summary: CancelRental
+      operationId: cancelRental
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rental'
+              example: *id001
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Invalid request
+                status: 400
+                detail: Invalid request
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Resource not found
+                status: 404
+                detail: Resource not found
+        '409':
+          description: Conflict or idempotency key reuse
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict or idempotency key reuse
+                status: 409
+                detail: Conflict or idempotency key reuse
+        '422':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Validation error
+                status: 422
+                detail: Validation error
+        '503':
+          description: Dependency unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Dependency unavailable
+                status: 503
+                detail: Dependency unavailable
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+        example: 22222222-2222-4222-8222-222222222222
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema: *id002
+        example: 66666666-6666-4666-8666-666666666666
+  /api/v1/rentals/{id}/issue:
+    post:
+      tags:
+      - public
+      summary: IssueRental
+      operationId: issueRental
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rental'
+              example: *id001
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Invalid request
+                status: 400
+                detail: Invalid request
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Resource not found
+                status: 404
+                detail: Resource not found
+        '409':
+          description: Conflict or idempotency key reuse
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict or idempotency key reuse
+                status: 409
+                detail: Conflict or idempotency key reuse
+        '422':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Validation error
+                status: 422
+                detail: Validation error
+        '503':
+          description: Dependency unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Dependency unavailable
+                status: 503
+                detail: Dependency unavailable
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+        example: 22222222-2222-4222-8222-222222222222
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema: *id002
+        example: 66666666-6666-4666-8666-666666666666
+  /api/v1/rentals/{id}/return:
+    post:
+      tags:
+      - public
+      summary: ReturnRental
+      operationId: returnRental
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rental'
+              example: *id001
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Invalid request
+                status: 400
+                detail: Invalid request
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Resource not found
+                status: 404
+                detail: Resource not found
+        '409':
+          description: Conflict or idempotency key reuse
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict or idempotency key reuse
+                status: 409
+                detail: Conflict or idempotency key reuse
+        '422':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Validation error
+                status: 422
+                detail: Validation error
+        '503':
+          description: Dependency unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Dependency unavailable
+                status: 503
+                detail: Dependency unavailable
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+        example: 22222222-2222-4222-8222-222222222222
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema: *id002
+        example: 66666666-6666-4666-8666-666666666666
+components:
+  schemas:
+    Problem:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - detail
+      properties:
+        type:
+          type: string
+          format: uri
+        title: &id003
+          type: string
+        status:
+          type: integer
+        detail: *id003
+    PaymentCompleted:
+      type: object
+      required:
+      - eventId
+      - eventType
+      - schemaVersion
+      - occurredAt
+      - correlationId
+      - payload
+      properties:
+        eventId: *id002
+        eventType:
+          type: string
+          enum:
+          - payment.completed
+        schemaVersion:
+          type: integer
+          enum:
+          - 1
+        occurredAt:
+          type: string
+          format: date-time
+        correlationId: *id002
+        payload:
+          type: object
+          required:
+          - paymentId
+          - rentalId
+          - amount
+          - currency
+          properties:
+            paymentId: *id002
+            rentalId: *id002
+            amount: &id005
+              type: integer
+              minimum: 1
+            currency:
+              type: string
+              enum:
+              - RUB
+    PaymentFailed:
+      type: object
+      required:
+      - eventId
+      - eventType
+      - schemaVersion
+      - occurredAt
+      - correlationId
+      - payload
+      properties:
+        eventId: *id002
+        eventType:
+          type: string
+          enum:
+          - payment.failed
+        schemaVersion:
+          type: integer
+          enum:
+          - 1
+        occurredAt:
+          type: string
+          format: date-time
+        correlationId: *id002
+        payload:
+          type: object
+          required:
+          - paymentId
+          - rentalId
+          - reason
+          properties:
+            paymentId: *id002
+            rentalId: *id002
+            reason: *id003
+    Rental:
+      type: object
+      required:
+      - id
+      - equipmentId
+      - customer
+      - days
+      - totalAmount
+      - status
+      properties:
+        id: *id002
+        equipmentId: &id004
+          type: integer
+          minimum: 1
+        customer: *id003
+        days: *id004
+        totalAmount: *id005
+        status:
+          type: string
+          enum:
+          - PENDING_PAYMENT
+          - CONFIRMED
+          - CANCELLING
+          - CANCELLED
+          - ACTIVE
+          - COMPLETED
+    RentalCancelled:
+      type: object
+      required:
+      - eventId
+      - eventType
+      - schemaVersion
+      - occurredAt
+      - correlationId
+      - payload
+      properties:
+        eventId: *id002
+        eventType:
+          type: string
+          enum:
+          - rental.cancelled
+        schemaVersion:
+          type: integer
+          enum:
+          - 1
+        occurredAt:
+          type: string
+          format: date-time
+        correlationId: *id002
+        payload:
+          type: object
+          required:
+          - rentalId
+          - customer
+          - status
+          properties:
+            rentalId: *id002
+            customer: *id003
+            status:
+              type: string
+              enum:
+              - CANCELLED
+    RentalCompleted:
+      type: object
+      required:
+      - eventId
+      - eventType
+      - schemaVersion
+      - occurredAt
+      - correlationId
+      - payload
+      properties:
+        eventId: *id002
+        eventType:
+          type: string
+          enum:
+          - rental.completed
+        schemaVersion:
+          type: integer
+          enum:
+          - 1
+        occurredAt:
+          type: string
+          format: date-time
+        correlationId: *id002
+        payload:
+          type: object
+          required:
+          - rentalId
+          - customer
+          - status
+          properties:
+            rentalId: *id002
+            customer: *id003
+            status:
+              type: string
+              enum:
+              - COMPLETED
+    RentalConfirmed:
+      type: object
+      required:
+      - eventId
+      - eventType
+      - schemaVersion
+      - occurredAt
+      - correlationId
+      - payload
+      properties:
+        eventId: *id002
+        eventType:
+          type: string
+          enum:
+          - rental.confirmed
+        schemaVersion:
+          type: integer
+          enum:
+          - 1
+        occurredAt:
+          type: string
+          format: date-time
+        correlationId: *id002
+        payload:
+          type: object
+          required:
+          - rentalId
+          - customer
+          - status
+          properties:
+            rentalId: *id002
+            customer: *id003
+            status:
+              type: string
+              enum:
+              - CONFIRMED
+    RentalCreate:
+      type: object
+      required:
+      - equipmentId
+      - customer
+      - days
+      - simulateFailure
+      properties:
+        equipmentId: *id004
+        customer: *id003
+        days: *id004
+        simulateFailure:
+          type: boolean
+    RentalPage:
+      type: object
+      required:
+      - items
+      - page
+      - size
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rental'
+        page: *id004
+        size: *id004
+        total:
+          type: integer
+          minimum: 0
+x-events:
+- routingKey: payment.completed
+  exchange: sportrent.events
+  publisher: payment-service
+  subscribers:
+  - rental-service
+  schema:
+    $ref: '#/components/schemas/PaymentCompleted'
+- routingKey: payment.failed
+  exchange: sportrent.events
+  publisher: payment-service
+  subscribers:
+  - rental-service
+  schema:
+    $ref: '#/components/schemas/PaymentFailed'
+- routingKey: rental.confirmed
+  exchange: sportrent.events
+  publisher: rental-service
+  subscribers:
+  - notification-service
+  schema:
+    $ref: '#/components/schemas/RentalConfirmed'
+- routingKey: rental.cancelled
+  exchange: sportrent.events
+  publisher: rental-service
+  subscribers:
+  - notification-service
+  schema:
+    $ref: '#/components/schemas/RentalCancelled'
+- routingKey: rental.completed
+  exchange: sportrent.events
+  publisher: rental-service
+  subscribers:
+  - notification-service
+  schema:
+    $ref: '#/components/schemas/RentalCompleted'

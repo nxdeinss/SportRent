@@ -1,0 +1,137 @@
+services:
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: sportrent
+      RABBITMQ_DEFAULT_PASS: sportrent_dev
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - internal_network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  catalog-service:
+    build:
+      context: .
+      dockerfile: services/catalog/Dockerfile
+    image: sportrent-catalog:1.0
+    environment:
+      DB_PATH: /data/catalog.db
+    volumes:
+      - catalog_data:/data
+    networks:
+      - internal_network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: services/payment/Dockerfile
+    image: sportrent-payment:1.0
+    environment:
+      DB_PATH: /data/payment.db
+      BROKER_ENABLED: "true"
+      RABBITMQ_URL: amqp://sportrent:sportrent_dev@rabbitmq:5672/%2F
+    volumes:
+      - payment_data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - internal_network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rental-service:
+    build:
+      context: .
+      dockerfile: services/rental/Dockerfile
+    image: sportrent-rental:1.0
+    environment:
+      DB_PATH: /data/rental.db
+      CATALOG_URL: http://catalog-service:8000
+      PAYMENT_URL: http://payment-service:8000
+      BROKER_ENABLED: "true"
+      RABBITMQ_URL: amqp://sportrent:sportrent_dev@rabbitmq:5672/%2F
+    volumes:
+      - rental_data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      catalog-service:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+    networks:
+      - internal_network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: services/notification/Dockerfile
+    image: sportrent-notification:1.0
+    environment:
+      DB_PATH: /data/notification.db
+      BROKER_ENABLED: "true"
+      RABBITMQ_URL: amqp://sportrent:sportrent_dev@rabbitmq:5672/%2F
+    volumes:
+      - notification_data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - internal_network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  gateway:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      catalog-service:
+        condition: service_healthy
+      rental-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+    networks:
+      - public_network
+      - internal_network
+
+networks:
+  public_network:
+    driver: bridge
+
+  internal_network:
+    driver: bridge
+    internal: true
+
+volumes:
+  rabbitmq_data:
+  catalog_data:
+  payment_data:
+  rental_data:
+  notification_data:

@@ -84,3 +84,15 @@ $http_host	Исходный заголовок Host
 $remote_addr	IP-адрес клиента, подключившегося к Nginx
 $proxy_add_x_forwarded_for	Цепочка IP-адресов проксирования с добавлением адреса клиента
 $scheme	Протокол запроса HTTP или HTTPS
+
+docker run --rm -v "${PWD}:/spec" redocly/cli lint /spec/api/catalog-service.yaml /spec/api/rental-service.yaml /spec/api/payment-service.yaml /spec/api/notification-service.yaml --extends minimal
+Параметр	Назначение
+docker run	Создание и запуск контейнера
+--rm	Удаление контейнера после завершения
+-v	Подключение директории компьютера
+${PWD}	Текущая рабочая директория PowerShell
+/spec	Директория внутри контейнера
+redocly/cli	Docker-образ линтера
+lint	Проверка OpenAPI-спецификаций
+/spec/api/...	Пути к проверяемым файлам
+--extends minimal	Использование минимального набора правил проверки

@@ -1,0 +1,424 @@
+openapi: 3.1.0
+info:
+  title: payment-service
+  version: 1.0.0
+  description: SportRent service contract
+servers:
+- url: http://localhost:8000
+  description: Gateway for public routes; internal routes use service DNS
+tags:
+- name: internal
+  description: internal operations
+paths:
+  /internal/v1/payments:
+    post:
+      tags:
+      - internal
+      summary: CreatePayment
+      operationId: createPayment
+      responses:
+        '201':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+              example: &id001
+                id: 33333333-3333-4333-8333-333333333333
+                rentalId: 22222222-2222-4222-8222-222222222222
+                amount: 1600
+                currency: RUB
+                status: PENDING
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Invalid request
+                status: 400
+                detail: Invalid request
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Resource not found
+                status: 404
+                detail: Resource not found
+        '409':
+          description: Conflict or idempotency key reuse
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict or idempotency key reuse
+                status: 409
+                detail: Conflict or idempotency key reuse
+        '422':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Validation error
+                status: 422
+                detail: Validation error
+        '503':
+          description: Dependency unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Dependency unavailable
+                status: 503
+                detail: Dependency unavailable
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema: &id002
+          type: string
+          format: uuid
+        example: 66666666-6666-4666-8666-666666666666
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentCreate'
+            example:
+              rentalId: 22222222-2222-4222-8222-222222222222
+              amount: 1600
+              currency: RUB
+              simulateFailure: false
+  /internal/v1/payments/{id}:
+    get:
+      tags:
+      - internal
+      summary: GetPayment
+      operationId: getPayment
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+              example: *id001
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Invalid request
+                status: 400
+                detail: Invalid request
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Resource not found
+                status: 404
+                detail: Resource not found
+        '409':
+          description: Conflict or idempotency key reuse
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict or idempotency key reuse
+                status: 409
+                detail: Conflict or idempotency key reuse
+        '422':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Validation error
+                status: 422
+                detail: Validation error
+        '503':
+          description: Dependency unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Dependency unavailable
+                status: 503
+                detail: Dependency unavailable
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+        example: 22222222-2222-4222-8222-222222222222
+  /internal/v1/refunds:
+    post:
+      tags:
+      - internal
+      summary: CreateRefund
+      operationId: createRefund
+      responses:
+        '201':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+              example:
+                id: 44444444-4444-4444-8444-444444444444
+                paymentId: 33333333-3333-4333-8333-333333333333
+                amount: 1600
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Invalid request
+                status: 400
+                detail: Invalid request
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Resource not found
+                status: 404
+                detail: Resource not found
+        '409':
+          description: Conflict or idempotency key reuse
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict or idempotency key reuse
+                status: 409
+                detail: Conflict or idempotency key reuse
+        '422':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Validation error
+                status: 422
+                detail: Validation error
+        '503':
+          description: Dependency unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Dependency unavailable
+                status: 503
+                detail: Dependency unavailable
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema: *id002
+        example: 66666666-6666-4666-8666-666666666666
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundCreate'
+            example:
+              paymentId: 33333333-3333-4333-8333-333333333333
+              amount: 1600
+components:
+  schemas:
+    Problem:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - detail
+      properties:
+        type:
+          type: string
+          format: uri
+        title: &id003
+          type: string
+        status:
+          type: integer
+        detail: *id003
+    Payment:
+      type: object
+      required:
+      - id
+      - rentalId
+      - amount
+      - currency
+      - status
+      properties:
+        id: *id002
+        rentalId: *id002
+        amount: &id004
+          type: integer
+          minimum: 1
+        currency: &id005
+          type: string
+          enum:
+          - RUB
+        status:
+          type: string
+          enum:
+          - PENDING
+          - COMPLETED
+          - FAILED
+          - REFUNDED
+    PaymentCompleted:
+      type: object
+      required:
+      - eventId
+      - eventType
+      - schemaVersion
+      - occurredAt
+      - correlationId
+      - payload
+      properties:
+        eventId: *id002
+        eventType:
+          type: string
+          enum:
+          - payment.completed
+        schemaVersion:
+          type: integer
+          enum:
+          - 1
+        occurredAt:
+          type: string
+          format: date-time
+        correlationId: *id002
+        payload:
+          type: object
+          required:
+          - paymentId
+          - rentalId
+          - amount
+          - currency
+          properties:
+            paymentId: *id002
+            rentalId: *id002
+            amount: *id004
+            currency: *id005
+    PaymentCreate:
+      type: object
+      required:
+      - rentalId
+      - amount
+      - currency
+      - simulateFailure
+      properties:
+        rentalId: *id002
+        amount: *id004
+        currency: *id005
+        simulateFailure:
+          type: boolean
+    PaymentFailed:
+      type: object
+      required:
+      - eventId
+      - eventType
+      - schemaVersion
+      - occurredAt
+      - correlationId
+      - payload
+      properties:
+        eventId: *id002
+        eventType:
+          type: string
+          enum:
+          - payment.failed
+        schemaVersion:
+          type: integer
+          enum:
+          - 1
+        occurredAt:
+          type: string
+          format: date-time
+        correlationId: *id002
+        payload:
+          type: object
+          required:
+          - paymentId
+          - rentalId
+          - reason
+          properties:
+            paymentId: *id002
+            rentalId: *id002
+            reason: *id003
+    Refund:
+      type: object
+      required:
+      - id
+      - paymentId
+      - amount
+      properties:
+        id: *id002
+        paymentId: *id002
+        amount: *id004
+    RefundCreate:
+      type: object
+      required:
+      - paymentId
+      - amount
+      properties:
+        paymentId: *id002
+        amount: *id004
+x-events:
+- routingKey: payment.completed
+  exchange: sportrent.events
+  publisher: payment-service
+  subscribers:
+  - rental-service
+  schema:
+    $ref: '#/components/schemas/PaymentCompleted'
+- routingKey: payment.failed
+  exchange: sportrent.events
+  publisher: payment-service
+  subscribers:
+  - rental-service
+  schema:
+    $ref: '#/components/schemas/PaymentFailed'

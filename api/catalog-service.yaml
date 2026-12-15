@@ -1,0 +1,508 @@
+openapi: 3.1.0
+info:
+  title: catalog-service
+  version: 1.0.0
+  description: SportRent service contract
+servers:
+- url: http://localhost:8000
+  description: Gateway for public routes; internal routes use service DNS
+tags:
+- name: internal
+  description: internal operations
+- name: public
+  description: public operations
+paths:
+  /api/v1/equipment:
+    get:
+      tags:
+      - public
+      summary: ListEquipment
+      operationId: listEquipment
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EquipmentPage'
+              example:
+                items:
+                - &id001
+                  id: 1
+                  name: Горный велосипед
+                  price: 800
+                  available: true
+                page: 1
+                size: 20
+                total: 1
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Invalid request
+                status: 400
+                detail: Invalid request
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Resource not found
+                status: 404
+                detail: Resource not found
+        '409':
+          description: Conflict or idempotency key reuse
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict or idempotency key reuse
+                status: 409
+                detail: Conflict or idempotency key reuse
+        '422':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Validation error
+                status: 422
+                detail: Validation error
+        '503':
+          description: Dependency unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Dependency unavailable
+                status: 503
+                detail: Dependency unavailable
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+        example: 1
+      - name: size
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+          maximum: 100
+        example: 20
+    post:
+      tags:
+      - public
+      summary: CreateEquipment
+      operationId: createEquipment
+      responses:
+        '201':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Equipment'
+              example: *id001
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Invalid request
+                status: 400
+                detail: Invalid request
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Resource not found
+                status: 404
+                detail: Resource not found
+        '409':
+          description: Conflict or idempotency key reuse
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict or idempotency key reuse
+                status: 409
+                detail: Conflict or idempotency key reuse
+        '422':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Validation error
+                status: 422
+                detail: Validation error
+        '503':
+          description: Dependency unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Dependency unavailable
+                status: 503
+                detail: Dependency unavailable
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema: &id002
+          type: string
+          format: uuid
+        example: 66666666-6666-4666-8666-666666666666
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EquipmentCreate'
+            example:
+              name: Самокат
+              price: 600
+  /internal/v1/equipment/{id}:
+    get:
+      tags:
+      - internal
+      summary: GetEquipment
+      operationId: getEquipment
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Equipment'
+              example: *id001
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Invalid request
+                status: 400
+                detail: Invalid request
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Resource not found
+                status: 404
+                detail: Resource not found
+        '409':
+          description: Conflict or idempotency key reuse
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict or idempotency key reuse
+                status: 409
+                detail: Conflict or idempotency key reuse
+        '422':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Validation error
+                status: 422
+                detail: Validation error
+        '503':
+          description: Dependency unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Dependency unavailable
+                status: 503
+                detail: Dependency unavailable
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: &id004
+          type: integer
+          minimum: 1
+        example: 1
+  /internal/v1/reservations:
+    post:
+      tags:
+      - internal
+      summary: ReserveEquipment
+      operationId: reserveEquipment
+      responses:
+        '201':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+              example:
+                id: 11111111-1111-4111-8111-111111111111
+                equipmentId: 1
+                rentalId: 22222222-2222-4222-8222-222222222222
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Invalid request
+                status: 400
+                detail: Invalid request
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Resource not found
+                status: 404
+                detail: Resource not found
+        '409':
+          description: Conflict or idempotency key reuse
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict or idempotency key reuse
+                status: 409
+                detail: Conflict or idempotency key reuse
+        '422':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Validation error
+                status: 422
+                detail: Validation error
+        '503':
+          description: Dependency unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Dependency unavailable
+                status: 503
+                detail: Dependency unavailable
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema: *id002
+        example: 66666666-6666-4666-8666-666666666666
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationCreate'
+            example:
+              equipmentId: 1
+              rentalId: 22222222-2222-4222-8222-222222222222
+  /internal/v1/reservations/{id}:
+    delete:
+      tags:
+      - internal
+      summary: ReleaseReservation
+      operationId: releaseReservation
+      responses:
+        '204':
+          description: Successful operation
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Invalid request
+                status: 400
+                detail: Invalid request
+        '404':
+          description: Resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Resource not found
+                status: 404
+                detail: Resource not found
+        '409':
+          description: Conflict or idempotency key reuse
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict or idempotency key reuse
+                status: 409
+                detail: Conflict or idempotency key reuse
+        '422':
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Validation error
+                status: 422
+                detail: Validation error
+        '503':
+          description: Dependency unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Dependency unavailable
+                status: 503
+                detail: Dependency unavailable
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+        example: 22222222-2222-4222-8222-222222222222
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema: *id002
+        example: 66666666-6666-4666-8666-666666666666
+components:
+  schemas:
+    Problem:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - detail
+      properties:
+        type:
+          type: string
+          format: uri
+        title: &id003
+          type: string
+        status:
+          type: integer
+        detail: *id003
+    Equipment:
+      type: object
+      required:
+      - id
+      - name
+      - price
+      - available
+      properties:
+        id: *id004
+        name: *id003
+        price: &id005
+          type: integer
+          minimum: 1
+        available:
+          type: boolean
+    EquipmentCreate:
+      type: object
+      required:
+      - name
+      - price
+      properties:
+        name: *id003
+        price: *id005
+    EquipmentPage:
+      type: object
+      required:
+      - items
+      - page
+      - size
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Equipment'
+        page: *id004
+        size: *id004
+        total:
+          type: integer
+          minimum: 0
+    Reservation:
+      type: object
+      required:
+      - id
+      - equipmentId
+      - rentalId
+      properties:
+        id: *id002
+        equipmentId: *id004
+        rentalId: *id002
+    ReservationCreate:
+      type: object
+      required:
+      - equipmentId
+      - rentalId
+      properties:
+        equipmentId: *id004
+        rentalId: *id002
